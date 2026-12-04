@@ -583,8 +583,10 @@ addEventListener("resize",()=>{fit();segs()});if(document.fonts)document.fonts.r
 function lookup(w){const m=LEXM.single;if(m.has(w))return m.get(w);const P="וכהבלמדש";for(let i=1;i<=2&&w.length-i>=2;i++){if(!P.includes(w[i-1]))break;const b=w.slice(i);if(m.has(b))return m.get(b)}return null}
 function matchText(text){
  if(!LEXM||!LEXM.entries||!LEXM.entries.length)throw new Error(targetText("vocabNotLoaded"));
- const rawWords=String(text).split(/\s+/).filter(Boolean);
- const words=norm(text).split(/\s+/).filter(Boolean),found=new Map();let cov=0;
+ // Keep each normalized word paired with its original token (maqaf-joined tokens give several words).
+ const rawWords=[],words=[];
+ for(const tok of String(text).replace(/<[^>]*>/g," ").split(/[\s\u05BE]+/))for(const w of norm(tok).split(" ").filter(Boolean)){words.push(w);rawWords.push(tok)}
+ const found=new Map();let cov=0;
  const sourceForm=(start,count)=>rawWords.slice(start,start+count).map(token=>token.replace(/[^\u0590-\u05FF\uFB1D-\uFB4F]/g,"")).filter(Boolean).join(" ");
  for(let i=0;i<words.length;){let hit=null,n=0;
   for(let k=Math.min(LEXM.maxN,words.length-i);k>=2;k--){const key=words.slice(i,i+k).join(" ");if(LEXM.phr.has(key)){hit=LEXM.phr.get(key);n=k;break}}
